@@ -13,6 +13,7 @@
       {% if g.user %}
         <span class="account-name">{{ g.user.display_name }}</span>
         <span class="balance">{{ "{:,.2f}".format(g.user.balance_cents / 100) }} coins</span>
+        <a href="{{ url_for('leaderboard.index') }}">Leaderboard</a>
         <form class="inline-form" action="{{ url_for('auth.logout') }}" method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="nav-button" type="submit">Log out</button>

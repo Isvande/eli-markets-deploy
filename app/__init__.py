@@ -8,6 +8,7 @@ from flask_wtf.csrf import CSRFError, CSRFProtect
 from .auth import auth_bp
 from .db import close_conn, query_one
 from .forecasts import forecasts
+from .leaderboard import leaderboard_bp
 from .sessions import PostgresSessionInterface
 
 load_dotenv()
@@ -30,6 +31,7 @@ def create_app():
     CSRFProtect(app)
     app.register_blueprint(auth_bp)
     app.register_blueprint(forecasts)
+    app.register_blueprint(leaderboard_bp)
 
     from .markets import markets, open_markets
 

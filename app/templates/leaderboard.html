@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+  <h1>Leaderboard</h1>
+
+  <h2>By coins</h2>
+  <table>
+    <thead>
+      <tr><th>Rank</th><th>Name</th><th>Coins</th></tr>
+    </thead>
+    <tbody>
+      {% for row in coins %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ row.display_name }}</td>
+          <td>{{ "{:,.2f}".format(row.balance_cents / 100) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>By accuracy</h2>
+  {% if accuracy %}
+    <table>
+      <thead>
+        <tr><th>Rank</th><th>Name</th><th>Brier score</th><th>Questions</th></tr>
+      </thead>
+      <tbody>
+        {% for row in accuracy %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row.display_name }}</td>
+            <td>{{ "{:.3f}".format(row.brier) }}</td>
+            <td>{{ row.questions }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>Lower is better. 0 is perfect, always guessing 50% scores 0.25.</p>
+  {% else %}
+    <p>No questions have been settled yet.</p>
+  {% endif %}
+{% endblock %}
