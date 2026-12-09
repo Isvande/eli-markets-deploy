@@ -18,6 +18,7 @@
         {% endif %}
         <a class="account-name" href="{{ url_for('markets.profile') }}">{{ g.user.display_name }}</a>
         <span class="balance">{{ "{:,.2f}".format(g.user.balance_cents / 100) }} coins</span>
+        <a href="{{ url_for('leaderboard.index') }}">Leaderboard</a>
         <form class="inline-form" action="{{ url_for('auth.logout') }}" method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="nav-button" type="submit">Log out</button>

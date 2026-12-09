@@ -1,0 +1,9 @@
+{% if market.is_open %}
+  <p>What do you think the chance is? Your last forecast before the question closes counts toward your accuracy score.</p>
+  <form method="post" action="{{ url_for('forecasts.forecast', market_id=market.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Chance of yes (%) <input type="number" name="probability" min="0" max="100" step="1" required></label>
+    <label>Why (optional) <input type="text" name="justification" maxlength="280"></label>
+    <button type="submit">Post forecast</button>
+  </form>
+{% endif %}

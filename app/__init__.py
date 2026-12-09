@@ -7,7 +7,9 @@ from flask import Flask, flash, g, redirect, render_template, request, session, 
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 from .auth import auth_bp
-from .db import close_conn, query_all, query_one
+from .db import close_conn, query_one
+from .forecasts import forecasts
+from .leaderboard import leaderboard_bp
 from .sessions import PostgresSessionInterface
 
 load_dotenv()
@@ -29,6 +31,8 @@ def create_app():
     app.teardown_appcontext(close_conn)
     CSRFProtect(app)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(forecasts)
+    app.register_blueprint(leaderboard_bp)
 
     from .admin import admin
     from .community import community
