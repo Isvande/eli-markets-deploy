@@ -70,3 +70,17 @@ A play-money prediction market for Yale students. CPSC 4190, Fall 2026.
 
    To make another existing account an admin, run
    `flask --app wsgi make-admin someone@yale.edu`.
+
+## Tests
+
+Run the unit tests with `pytest -q`. The PostgreSQL concurrency test is opt-in
+and requires a separate disposable test database; it creates and drops an
+isolated schema in that database:
+
+```bash
+createdb elimarkets_test
+TEST_DATABASE_URL=postgresql://localhost/elimarkets_test \
+  pytest -q tests/test_concurrent_trades.py
+```
+
+Do not point `TEST_DATABASE_URL` at a database containing data you need.
