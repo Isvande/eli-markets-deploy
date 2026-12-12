@@ -1,7 +1,7 @@
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import generate_csrf
 
-from .compute import mean_brier, payout_cents, price_yes, trade_cost_cents
+from .compute import mean_brier, payout_cents, price_yes, trade_cost_cents, sale_value_cents
 from .chart import odds_points
 from .db import get_conn, query_all, query_one
 
@@ -53,6 +53,50 @@ def buy_shares(conn, user_id, market_id, side, shares, expected_cost_cents):
             (user_id, market_id, side, shares, charge, before, after),
         )
     return charge
+
+
+def sell_shares(conn, user_id, market_id, side, shares, expected_value):
+    if side not in ("yes", "no") or isinstance(shares, bool) or not isinstance(shares, int) or shares <= 0:
+        raise TradeError("Choose a side and enter a positive number of shares.")
+    if isinstance(expected_value, bool) or not isinstance(expected_value, int) or expected_value < 0:
+        raise TradeError("Review the price before selling.")
+
+    with conn.transaction():
+        market = conn.execute(
+            "SELECT id, q_yes, q_no, b FROM markets WHERE id = %s AND status = 'open' AND closes_at > now() FOR UPDATE",
+            (market_id,),
+        ).fetchone()
+        if market is None:
+            raise TradeError("This market is closed or does not exist.")
+        user = conn.execute("SELECT balance_cents FROM users WHERE id = %s FOR UPDATE", (user_id,)).fetchone()
+        if user is None:
+            raise TradeError("Please log in again.")
+        position = conn.execute(
+            "SELECT shares_yes, shares_no FROM positions WHERE user_id = %s AND market_id = %s FOR UPDATE",
+            (user_id, market_id),
+        ).fetchone()
+        if position is None or position[f"shares_{side}"] < shares:
+            raise TradeError("You do not have enough shares.")
+
+        q_yes, q_no, b = (float(market[key]) for key in ("q_yes", "q_no", "b"))
+        value = sale_value_cents(q_yes, q_no, side, shares, b)
+        if value != expected_value:
+            raise TradeError("The price changed. Please review the new price before selling.")
+        yes_shares = shares if side == "yes" else 0
+        no_shares = shares if side == "no" else 0
+        before = price_yes(q_yes, q_no, b)
+        after = price_yes(q_yes - yes_shares, q_no - no_shares, b)
+        conn.execute("UPDATE users SET balance_cents = balance_cents + %s WHERE id = %s", (value, user_id))
+        conn.execute("UPDATE markets SET q_yes = q_yes - %s, q_no = q_no - %s WHERE id = %s", (yes_shares, no_shares, market_id))
+        conn.execute(
+            "UPDATE positions SET shares_yes = shares_yes - %s, shares_no = shares_no - %s WHERE user_id = %s AND market_id = %s",
+            (yes_shares, no_shares, user_id, market_id),
+        )
+        conn.execute(
+            "INSERT INTO trades (user_id, market_id, side, shares, cost_cents, price_before, price_after, action) VALUES (%s, %s, %s, %s, %s, %s, %s, 'sell')",
+            (user_id, market_id, side, shares, value, before, after),
+        )
+    return value
 
 
 SORTS = {
@@ -107,7 +151,7 @@ def market_detail(market_id):
         [(row["traded_at"], row["price_before"], row["price_after"]) for row in history], probability,
     )
     recent_trades = query_all(
-        "SELECT u.display_name, t.side, t.shares, t.cost_cents, t.traded_at AT TIME ZONE 'America/New_York' AS traded_local "
+        "SELECT u.display_name, t.side, t.shares, t.cost_cents, t.action, t.traded_at AT TIME ZONE 'America/New_York' AS traded_local "
         "FROM trades t JOIN users u ON u.id = t.user_id WHERE t.market_id = %s ORDER BY t.traded_at DESC, t.id DESC LIMIT 10",
         (market_id,),
     )
@@ -129,6 +173,7 @@ def market_detail(market_id):
     my_dispute = query_one(
         "SELECT status FROM disputes WHERE market_id = %s AND user_id = %s", (market_id, user_id)
     )
+    position = query_one("SELECT shares_yes, shares_no FROM positions WHERE user_id = %s AND market_id = %s", (user_id, market_id))
     can_settle = (
         market["status"] != "resolved" and market["has_closed"]
         and (market["creator_id"] == user_id or g.user.get("is_admin"))
@@ -137,7 +182,7 @@ def market_detail(market_id):
         "market.html", market=market, probability=probability, tags=tags, chart=chart,
         chart_end=chart_end, recent_trades=recent_trades,
         comments=comments, my_forecast=my_forecast, crowd=crowd, my_dispute=my_dispute,
-        can_settle=can_settle, csrf_token=generate_csrf,
+        can_settle=can_settle, position=position, csrf_token=generate_csrf,
     )
 
 
@@ -152,12 +197,22 @@ def preview(market_id):
         shares = int(request.form.get("shares", ""))
         side = request.form.get("side")
         q_yes, q_no, b = (float(market[key]) for key in ("q_yes", "q_no", "b"))
-        charge = trade_cost_cents(q_yes, q_no, side, shares, b)
-        after = price_yes(q_yes + (shares if side == "yes" else 0), q_no + (shares if side == "no" else 0), b)
-    except (ValueError, OverflowError):
-        flash("Choose a side and enter a valid positive number of shares.")
+        action = request.form.get("action", "buy")
+        if action not in ("buy", "sell"):
+            raise ValueError("Invalid action")
+        if action == "sell":
+            position = query_one("SELECT shares_yes, shares_no FROM positions WHERE user_id = %s AND market_id = %s", (session["user_id"], market_id))
+            if side not in ("yes", "no") or position is None or position[f"shares_{side}"] < shares:
+                raise TradeError("You do not have enough shares.")
+            charge = sale_value_cents(q_yes, q_no, side, shares, b)
+        else:
+            charge = trade_cost_cents(q_yes, q_no, side, shares, b)
+        change = shares if action == "buy" else -shares
+        after = price_yes(q_yes + (change if side == "yes" else 0), q_no + (change if side == "no" else 0), b)
+    except (ValueError, OverflowError) as exc:
+        flash(str(exc) if isinstance(exc, TradeError) else "Choose a side and enter a valid positive number of shares.")
         return redirect(url_for("markets.market_detail", market_id=market_id))
-    return render_template("trade_preview.html", market_id=market_id, side=side, shares=shares, charge=charge, after=after, csrf_token=generate_csrf)
+    return render_template("trade_preview.html", market_id=market_id, side=side, shares=shares, charge=charge, after=after, action=action, csrf_token=generate_csrf)
 
 
 @markets.post("/markets/<int:market_id>/trade")
@@ -168,8 +223,15 @@ def trade(market_id):
     try:
         shares = int(request.form.get("shares", ""))
         charge = int(request.form.get("charge", ""))
-        buy_shares(get_conn(), user_id, market_id, request.form.get("side"), shares, charge)
-        flash("Purchase complete.")
+        action = request.form.get("action", "buy")
+        if action == "buy":
+            buy_shares(get_conn(), user_id, market_id, request.form.get("side"), shares, charge)
+            flash("Purchase complete.")
+        elif action == "sell":
+            sell_shares(get_conn(), user_id, market_id, request.form.get("side"), shares, charge)
+            flash("Sale complete.")
+        else:
+            raise TradeError("Invalid action.")
     except (ValueError, OverflowError) as exc:
         flash(str(exc) if isinstance(exc, TradeError) else "Invalid purchase.")
     return redirect(url_for("markets.market_detail", market_id=market_id))
@@ -238,7 +300,7 @@ def profile():
     )
     trades = query_all(
         "SELECT t.traded_at AT TIME ZONE 'America/New_York' AS traded_local, m.id AS market_id, m.question, "
-        "t.side, t.shares, t.cost_cents "
+        "t.side, t.shares, t.cost_cents, t.action "
         "FROM trades t JOIN markets m ON m.id = t.market_id "
         "WHERE t.user_id = %s ORDER BY t.traded_at DESC LIMIT 50",
         (user_id,),

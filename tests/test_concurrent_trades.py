@@ -265,3 +265,50 @@ def test_concurrent_users_on_same_market_reject_stale_quote(postgres_market):
     assert positions[0]["shares_yes"] == 2
     assert positions[0]["shares_no"] == 0
     assert trade_count == 1
+
+
+def test_sale_updates_balance_position_and_market(postgres_market):
+    from app.compute import sale_value_cents
+    from app.markets import sell_shares
+
+    database_url, schema_name, user_id, market_id = postgres_market
+    with psycopg.connect(database_url, autocommit=True, row_factory=dict_row) as conn:
+        conn.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema_name)))
+        conn.execute("UPDATE markets SET q_yes = 10 WHERE id = %s", (market_id,))
+        conn.execute("INSERT INTO positions (user_id, market_id, shares_yes) VALUES (%s, %s, 10)", (user_id, market_id))
+        value = sale_value_cents(10, 1000, "yes", 5)
+        assert sell_shares(conn, user_id, market_id, "yes", 5, value) == value
+        assert conn.execute("SELECT balance_cents FROM users WHERE id = %s", (user_id,)).fetchone()["balance_cents"] == value
+        assert conn.execute("SELECT shares_yes FROM positions WHERE user_id = %s AND market_id = %s", (user_id, market_id)).fetchone()["shares_yes"] == 5
+        assert conn.execute("SELECT q_yes FROM markets WHERE id = %s", (market_id,)).fetchone()["q_yes"] == 5
+        assert conn.execute("SELECT action FROM trades WHERE user_id = %s", (user_id,)).fetchone()["action"] == "sell"
+        with pytest.raises(TradeError, match="enough shares"):
+            sell_shares(conn, user_id, market_id, "yes", 6, value)
+
+
+def test_concurrent_sales_cannot_sell_same_shares(postgres_market):
+    from app.compute import sale_value_cents
+    from app.markets import sell_shares
+
+    database_url, schema_name, user_id, market_id = postgres_market
+    with psycopg.connect(database_url, autocommit=True, row_factory=dict_row) as conn:
+        conn.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema_name)))
+        conn.execute("UPDATE markets SET q_yes = 10 WHERE id = %s", (market_id,))
+        conn.execute("INSERT INTO positions (user_id, market_id, shares_yes) VALUES (%s, %s, 10)", (user_id, market_id))
+
+    barrier = Barrier(2)
+    value = sale_value_cents(10, 1000, "yes", 10)
+
+    def sell():
+        with psycopg.connect(database_url, autocommit=True, row_factory=dict_row) as conn:
+            conn.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(schema_name)))
+            barrier.wait(timeout=10)
+            try:
+                return sell_shares(conn, user_id, market_id, "yes", 10, value)
+            except TradeError as exc:
+                return exc
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(lambda _: sell(), range(2)))
+    assert sum(isinstance(result, int) for result in results) == 1
+    assert sum(isinstance(result, TradeError) for result in results) == 1

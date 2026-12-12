@@ -1,16 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Review purchase{% endblock %}
+{% block title %}Review {{ "sale" if action == "sell" else "purchase" }}{% endblock %}
 {% block content %}
-  <h1>Review purchase</h1>
+  <h1>Review {{ "sale" if action == "sell" else "purchase" }}</h1>
   <p>{{ shares }} {{ side }} shares</p>
-  <p>Cost: {{ '%.2f'|format(charge / 100) }} coins</p>
+  <p>{{ "You receive:" if action == "sell" else "Cost:" }} {{ '%.2f'|format(charge / 100) }} coins</p>
   <p>New yes probability: {{ '%.2f'|format(after * 100) }}%</p>
   <form method="post" action="{{ url_for('markets.trade', market_id=market_id) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="{{ action }}">
     <input type="hidden" name="side" value="{{ side }}">
     <input type="hidden" name="shares" value="{{ shares }}">
     <input type="hidden" name="charge" value="{{ charge }}">
-    <button type="submit">Confirm purchase</button>
+    <button type="submit">Confirm {{ "sale" if action == "sell" else "purchase" }}</button>
   </form>
   <a href="{{ url_for('markets.market_detail', market_id=market_id) }}">Cancel</a>
 {% endblock %}

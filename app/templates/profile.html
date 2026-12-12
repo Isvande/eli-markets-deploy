@@ -27,7 +27,7 @@
     <ul>
       {% for t in trades %}
         <li>
-          {{ t.traded_local.strftime('%b %d, %Y %I:%M %p') }}: bought {{ t.shares }} {{ t.side }} on
+          {{ t.traded_local.strftime('%b %d, %Y %I:%M %p') }}: {{ "sold" if t.action == "sell" else "bought" }} {{ t.shares }} {{ t.side }} on
           <a href="{{ url_for('markets.market_detail', market_id=t.market_id) }}">{{ t.question }}</a>
           for {{ '%.2f'|format(t.cost_cents / 100) }} coins
         </li>
