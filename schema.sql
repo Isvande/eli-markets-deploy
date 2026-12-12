@@ -43,12 +43,12 @@ CREATE TABLE markets (
     created_at      TIMESTAMPTZ DEFAULT now()
 );
 
--- Every buy ever made and the price history for the odds chart
 CREATE TABLE trades (
     id           SERIAL PRIMARY KEY,
     user_id      INTEGER NOT NULL REFERENCES users (id),
     market_id    INTEGER NOT NULL REFERENCES markets (id),
     side         TEXT NOT NULL CHECK (side IN ('yes', 'no')),
+    action       TEXT NOT NULL DEFAULT 'buy' CHECK (action IN ('buy', 'sell')),
     shares       INTEGER NOT NULL CHECK (shares > 0),
     cost_cents   INTEGER NOT NULL,
     price_before NUMERIC NOT NULL, 

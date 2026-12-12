@@ -25,11 +25,13 @@
   {% if market.is_open %}
   <section>
     <h2>Trade</h2>
+    <p>Your shares: {{ position.shares_yes if position else 0 }} yes, {{ position.shares_no if position else 0 }} no</p>
     <form method="post" action="{{ url_for('markets.preview', market_id=market.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Action <select name="action"><option value="buy">Buy</option><option value="sell">Sell</option></select></label>
       <label>Side <select name="side"><option value="yes">Yes</option><option value="no">No</option></select></label>
       <label>Shares <input type="number" name="shares" min="1" step="1" required></label>
-      <button type="submit">Review purchase</button>
+      <button type="submit">Review trade</button>
     </form>
   </section>
   {% elif market.status == 'resolved' %}
@@ -80,7 +82,7 @@
     {% if recent_trades %}
       <ul>
         {% for t in recent_trades %}
-          <li>{{ t.traded_local.strftime('%b %d, %I:%M %p') }}: {{ t.display_name }} bought {{ t.shares }} {{ t.side }} for {{ '%.2f'|format(t.cost_cents / 100) }} coins</li>
+          <li>{{ t.traded_local.strftime('%b %d, %I:%M %p') }}: {{ t.display_name }} {{ "sold" if t.action == "sell" else "bought" }} {{ t.shares }} {{ t.side }} for {{ '%.2f'|format(t.cost_cents / 100) }} coins</li>
         {% endfor %}
       </ul>
     {% else %}

@@ -47,6 +47,14 @@ def trade_cost_cents(q_yes, q_no, side, shares, b=100):
     return math.ceil(trade_cost(q_yes, q_no, side, shares, b) * 100)
 
 
+def sale_value_cents(q_yes, q_no, side, shares, b=100):
+    if side not in ("yes", "no") or isinstance(shares, bool) or not isinstance(shares, int) or shares <= 0:
+        raise ValueError("Choose a side and enter a positive number of shares.")
+    q_yes -= shares if side == "yes" else 0
+    q_no -= shares if side == "no" else 0
+    return math.floor(trade_cost(q_yes, q_no, side, shares, b) * 100)
+
+
 def payout_cents(shares_yes, shares_no, outcome):
     if outcome not in ("yes", "no"):
         raise ValueError("outcome must be 'yes' or 'no'")
