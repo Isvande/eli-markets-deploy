@@ -7,7 +7,7 @@ from flask import Flask, flash, g, redirect, render_template, request, session, 
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 from .auth import auth_bp
-from .db import close_conn, query_one
+from .db import close_conn, query_all, query_one
 from .forecasts import forecasts
 from .leaderboard import leaderboard_bp
 from .sessions import PostgresSessionInterface
@@ -63,7 +63,7 @@ def create_app():
                 """
                 SELECT id, yale_email, display_name, balance_cents, is_admin
                 FROM users
-                WHERE id = %s AND is_ai = FALSE
+                WHERE id = %s
                 """,
                 (user_id,),
             )

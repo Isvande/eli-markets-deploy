@@ -212,3 +212,60 @@ def test_login_rejects_invalid_password(app, monkeypatch):
 
     assert response.status_code == 200
     assert b"Invalid email or password." in response.data
+
+
+def test_ai_account_can_log_in(app, monkeypatch):
+    monkeypatch.setattr(
+        auth,
+        "query_one",
+        Mock(return_value={
+            "id": 99,
+            "password_hash": bcrypt.hashpw(
+                b"correct horse battery",
+                bcrypt.gensalt(),
+            ).decode("ascii"),
+            "is_ai": True,
+        }),
+    )
+    monkeypatch.setattr("app.query_one", Mock(return_value={
+        "id": 99,
+        "yale_email": "elimarkets-dan@yale.edu",
+        "display_name": "Handsome Dan (AI)",
+        "balance_cents": 100000,
+    }))
+    client = app.test_client()
+    token = csrf_token(client.get("/login"))
+    response = client.post(
+        "/login",
+        data={
+            "csrf_token": token,
+            "email": "elimarkets-dan@yale.edu",
+            "password": "correct horse battery",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"You are now logged in." in response.data
+
+
+def test_account_without_password_cannot_log_in(app, monkeypatch):
+    monkeypatch.setattr(
+        auth,
+        "query_one",
+        Mock(return_value={"id": 5, "password_hash": None}),
+    )
+    client = app.test_client()
+    token = csrf_token(client.get("/login"))
+
+    response = client.post(
+        "/login",
+        data={
+            "csrf_token": token,
+            "email": "student@yale.edu",
+            "password": "any password at all",
+        },
+    )
+
+    assert response.status_code == 200
+    assert b"Invalid email or password." in response.data
