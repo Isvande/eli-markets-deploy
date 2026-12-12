@@ -14,7 +14,8 @@ CREATE TABLE users (
     is_ai         BOOLEAN DEFAULT FALSE,
     model_name    TEXT,
     is_admin      BOOLEAN DEFAULT FALSE,
-    created_at    TIMESTAMPTZ DEFAULT now() 
+    created_at    TIMESTAMPTZ DEFAULT now(),
+    is_demo       BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE sessions (
@@ -82,7 +83,7 @@ CREATE TABLE market_tags (
 CREATE TABLE forecasts (
     id            SERIAL PRIMARY KEY,
     user_id       INTEGER NOT NULL REFERENCES users (id),
-    market_id    INTEGER NOT NULL REFERENCES markets(id),
+    market_id     INTEGER NOT NULL REFERENCES markets(id),
     probability   NUMERIC NOT NULL CHECK (probability BETWEEN 0 AND 1),
     justification TEXT,
     made_at       TIMESTAMPTZ NOT NULL DEFAULT now()
