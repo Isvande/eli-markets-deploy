@@ -40,4 +40,27 @@
   {% else %}
     <p>No questions have been settled yet.</p>
   {% endif %}
+
+  <h2>Students vs AI</h2>
+  <p>Handsome Dan is a bot that trades and forecasts using probability estimates a language model wrote in advance. Demo traders are practice accounts and don't count as students.</p>
+  {% if versus %}
+    <table>
+      <thead>
+        <tr><th>Group</th><th>Players</th><th>Forecasts</th><th>Brier score</th></tr>
+      </thead>
+      <tbody>
+        {% for row in versus %}
+          <tr>
+            <td>{{ row.grp }}</td>
+            <td>{{ row.players }}</td>
+            <td>{{ row.forecasts }}</td>
+            <td>{{ "{:.3f}".format(row.brier) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>Lower is better, scored the same way as the accuracy table.</p>
+  {% else %}
+    <p>No questions have been settled yet.</p>
+  {% endif %}
 {% endblock %}

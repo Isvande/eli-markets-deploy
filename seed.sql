@@ -9,6 +9,25 @@ BEGIN;
 INSERT INTO users (display_name, yale_email, password_hash, is_admin)
 VALUES ('Eli Markets', 'elimarkets-admin@yale.edu', '$2b$12$38eniizFK30DJVeEKt4RM.3zhZfP3baW73vE4stcek5Lp5jFihWJi', TRUE);
 
+-- The bot accounts (same as migrations/005_bot_accounts.sql): 30 demo traders
+-- and Handsome Dan, sharing one password 
+INSERT INTO users (yale_email, display_name, password_hash, is_demo)
+SELECT format('elimarkets-demo%s@yale.edu', lpad(n::text, 2, '0')),
+       'Demo Trader ' || lpad(n::text, 2, '0'),
+       '$2b$12$l1nMGrlS.1ughf65fn6LfuRy5zqstGT3cUserkGnQOl0Pof2L/VIe',
+       TRUE
+FROM generate_series(1, 30) AS n;
+
+INSERT INTO users (yale_email, display_name, password_hash, is_ai, is_demo, model_name)
+VALUES (
+    'elimarkets-dan@yale.edu',
+    'Handsome Dan (AI)',
+    (SELECT password_hash FROM users WHERE yale_email = 'elimarkets-demo01@yale.edu'),
+    TRUE,
+    TRUE,
+    'claude-opus-5-5'
+);
+
 -- The categories for the home page filter
 INSERT INTO tags (name)
 VALUES ('sports'), ('weather'), ('campus'), ('dining'), ('academics');

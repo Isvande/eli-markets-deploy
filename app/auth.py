@@ -118,7 +118,7 @@ def login():
     if form.validate_on_submit():
         user = query_one(
             """
-            SELECT id, password_hash, is_ai
+            SELECT id, password_hash
             FROM users
             WHERE yale_email = %s
             """,
@@ -126,12 +126,12 @@ def login():
         )
         stored_hash = (
             user["password_hash"].encode("ascii")
-            if user is not None and not user["is_ai"] and user["password_hash"]
+            if user is not None and user["password_hash"]
             else _DUMMY_PASSWORD_HASH
         )
         password_matches = bcrypt.checkpw(form.password.data.encode("utf-8"), stored_hash)
 
-        if user is None or user["is_ai"] or not user["password_hash"] or not password_matches:
+        if user is None or not user["password_hash"] or not password_matches:
             flash("Invalid email or password.", "error")
         else:
             _start_user_session(user["id"])
