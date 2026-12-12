@@ -1,0 +1,102 @@
+[
+  {
+    "question": "Will classes be cancelled for snow during the spring 2027 semester?",
+    "probability": 12,
+    "reason": "Yale almost always stays open through winter storms, so a full-day cancellation of all classes is a rare event even in a snowy year."
+  },
+  {
+    "question": "Will New Haven hit 0 degrees F or colder in January 2027?",
+    "probability": 20,
+    "reason": "Tweed sits on the coast, which keeps lows milder than inland Connecticut, so a reading of zero or below happens only in some Januaries."
+  },
+  {
+    "question": "Will New Haven get 12 or more inches of snow in a single day this winter?",
+    "probability": 14,
+    "reason": "Storms that big hit New Haven only every few winters, and needing a foot within one calendar day makes it rarer still."
+  },
+  {
+    "question": "Will Yale win \"The Game\" in 2027?",
+    "probability": 46,
+    "reason": "With a year to go and rosters unknown, the rivalry is close to a coin flip, and I lean slightly to Harvard as the steadier program lately."
+  },
+  {
+    "question": "Will Yale's admission rate for the Class of 2031 be under 4%?",
+    "probability": 35,
+    "reason": "Yale's rate has hovered close to 4% in recent cycles, so this is a near-even call that tilts NO because small yield shifts can push it either way."
+  },
+  {
+    "question": "Will Yale men's hockey beat Harvard at Ingalls on January 1, 2027?",
+    "probability": 30,
+    "reason": "Harvard has generally been the stronger hockey program in recent seasons, and a tie after overtime also resolves NO, so Yale is the underdog."
+  },
+  {
+    "question": "Will it snow on the first day of spring classes?",
+    "probability": 9,
+    "reason": "Measurable snow on any one specific mid-January day in coastal New Haven is fairly uncommon, so the base rate is low."
+  },
+  {
+    "question": "Will Yale raise the 2027-28 term bill by more than 4%?",
+    "probability": 15,
+    "reason": "Yale has kept increases just under 4% for years, and schools rarely break a streak like that without a clear reason."
+  },
+  {
+    "question": "Will Yale's housing and meals charge for 2027-28 go up by more than 4%?",
+    "probability": 22,
+    "reason": "Housing and meals usually rise in step with the overall bill, but this one piece can drift a bit more than the total in a given year."
+  },
+  {
+    "question": "Will Yale beat Harvard in men's basketball at Lee Amphitheater on February 12, 2027?",
+    "probability": 72,
+    "reason": "Yale has been one of the top Ivy programs for years and gets home court here, which makes them a solid favorite."
+  },
+  {
+    "question": "Will the AFC champion win Super Bowl LXI?",
+    "probability": 50,
+    "reason": "Months before the playoffs the two conferences are about even, so this is a genuine coin flip."
+  },
+  {
+    "question": "Will Yale men's basketball win or share the 2026-27 Ivy League regular-season title?",
+    "probability": 45,
+    "reason": "Yale is usually at or near the top of the Ivy race and a tie still counts, but winning any league title is never better than even odds."
+  },
+  {
+    "question": "Will Yale win the 2027 Ivy League men's basketball tournament?",
+    "probability": 32,
+    "reason": "Even as a likely top seed, Yale has to win two straight games against strong teams on a neutral court, which caps the odds."
+  },
+  {
+    "question": "Will Yale get more than 55,000 applications for the Class of 2031?",
+    "probability": 55,
+    "reason": "The bar sits right at last year's total, so it comes down to whether applications grow again, which they have more often than not."
+  },
+  {
+    "question": "Will a New Haven restaurant or chef be a 2027 James Beard Award finalist?",
+    "probability": 15,
+    "reason": "New Haven gets regional attention but finalist spots are few across the whole Northeast, so most years the city is shut out."
+  },
+  {
+    "question": "Will it rain on Commencement, May 24, 2027?",
+    "probability": 32,
+    "reason": "Late May days in New Haven see measurable rain roughly a third of the time, and the forecast is too far out to say more."
+  },
+  {
+    "question": "Will Yale's endowment return at least 10% for fiscal 2027?",
+    "probability": 45,
+    "reason": "Ten percent is close to Yale's long-run average, and after a huge year a return that high is a bit less than even."
+  },
+  {
+    "question": "Will Yale rank in the top 3 of the next U.S. News national universities list?",
+    "probability": 20,
+    "reason": "Yale moving up from fourth takes passing a school that has held the top spots, though ties at third make it possible."
+  },
+  {
+    "question": "Will a Yale faculty member win a 2027 Nobel Prize?",
+    "probability": 12,
+    "reason": "Yale faculty win Nobels only once every several years, so any single year is a long shot."
+  },
+  {
+    "question": "Will at least two Yalies be named 2028 U.S. Rhodes Scholars?",
+    "probability": 68,
+    "reason": "Yale usually places multiple students among the U.S. Rhodes Scholars, so two or more is the normal outcome, not a sure thing."
+  }
+]
